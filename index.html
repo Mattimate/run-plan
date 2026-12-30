@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Running programme</title>
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#a2371e">
+<meta name="apple-mobile-web-app-title" content="Run plan">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#12100f;--panel:#1f1a18;--line:#3b322e;--ink:#f7f1ec;--dim:#c0b3aa;--track:#a2371e;--deep:#7d2814;--sky:#9ad7e8;--g:#7fd48c;--a:#f4bb55;--r:#ff8175}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3,.big{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:22px;font-weight:600}h2{font-size:34px;margin-bottom:12px}h3{font-size:23px;margin:24px 0 8px}
+p{margin:0 0 10px;max-width:68ch}ul,ol{margin:0 0 12px;padding-left:20px;max-width:68ch}li{margin:5px 0}
+a{color:var(--sky)}
+.wrap{max-width:900px;margin:auto;padding:0 16px}
+.view{padding-top:28px}.view[hidden]{display:none}
+.dim{color:var(--dim)}.small{font-size:14px}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--dim)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:#1a1412;border-color:var(--ink);font-weight:600}
+.go{background:var(--sky);color:#0d2229;border-color:var(--sky);font-weight:600;font-size:18px;min-height:52px;padding-inline:24px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input,select{min-height:44px;font-size:16px;background:#12100f;border:1px solid #75675f;border-radius:8px;padding:8px 10px;width:100%}
+/* hero */
+.hero{background:var(--track);position:relative;overflow:hidden}
+.hero svg{position:absolute;right:0;top:0;height:100%;width:min(58%,520px);overflow:visible}
+.hero .wrap{position:relative;padding-block:18px 24px}
+.hero .big{font-size:clamp(46px,13vw,84px);margin:22px 0 6px;max-width:9ch}
+.hero p{max-width:32ch;font-weight:500}
+.hero .seg{margin-top:16px}
+.hero button{background:var(--deep);border-color:#d98d77}
+.hero button[aria-pressed=true]{background:var(--ink);border-color:var(--ink)}
+/* queue */
+.queue{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 20px}
+.queue button{padding:8px 4px;font-size:15px;line-height:1.25;min-height:58px}
+.queue .now{border:2px solid var(--sky)}.queue small{display:block;color:var(--dim);font-size:13px}
+.queue [aria-pressed=true] small{color:#4b403a}
+.note{background:#2c221d;border-radius:8px;padding:14px 16px;margin:0 0 14px}
+.note.red{background:#4a1c17}.note p:last-child{margin:0}.note .row{margin-top:8px}
+.strip{display:flex;height:58px;gap:2px;margin:10px 0 6px}
+.strip i{display:block;border-radius:3px;min-width:2px}
+.strip .e{background:#c8674d;height:60%;align-self:end}.strip .h{background:var(--sky)}.strip .r{background:#5b4d46;height:28%;align-self:end}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--dim);margin-bottom:12px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
+.item{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;min-height:48px;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.item input{width:24px;height:24px;min-height:0;accent-color:var(--sky);margin:0}
+.item b{font-weight:600;text-align:right;white-space:nowrap}.item.t span,.item.t b{color:var(--dim);text-decoration:line-through}
+.form{background:var(--panel);border-radius:10px;padding:16px;margin-top:16px}
+.form label,.form .lab{display:block;font-weight:600;margin:14px 0 6px}
+.rpe{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}.rpe button{padding:0}
+.light{border-left:0}.light.g{color:var(--g)}.light.a{color:var(--a)}.light.r{color:var(--r)}
+.light[aria-pressed=true]{color:#1a1412}.light.g[aria-pressed=true]{background:var(--g)}.light.a[aria-pressed=true]{background:var(--a)}.light.r[aria-pressed=true]{background:var(--r)}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:4px 0 14px}.scroll button{flex:none}
+section{margin-bottom:44px;scroll-margin-top:12px}
+table{border-collapse:collapse;width:100%;margin:8px 0 16px}td,th{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--line)}th{color:var(--dim);font-weight:500}
+td:first-child{font-weight:600}
+.here td{background:#17343c}.here td:first-child{box-shadow:-8px 0 0 #17343c}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:24px}.stats .big{font-size:52px}
+.entry{border-bottom:1px solid var(--line);padding:14px 0}.entry .row{margin-top:8px}.entry .row .row{margin:0}
+nav{padding-bottom:env(safe-area-inset-bottom);position:fixed;inset:auto 0 0;background:#1f1a18;border-top:1px solid var(--line);z-index:5}
+nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding-block:6px}
+nav a{display:grid;place-items:center;min-height:48px;text-decoration:none;color:var(--dim);font-weight:600;border-radius:8px}
+nav a[aria-current]{background:var(--track);color:#fff}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));max-width:520px;margin:auto;background:var(--ink);color:#1a1412;border-radius:8px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:6}#toast[hidden]{display:none}
+#toast button{background:#1a1412;color:var(--ink)}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0 3px 8em}.stack td::before{content:attr(data-l);float:left;width:7.5em;margin-left:-8em;color:var(--dim);font-weight:400}.stack td:empty{display:none}.here td{padding-right:4px}}
+</style></head><body>
+<header class="hero"><svg viewBox="0 0 520 420" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" id="lanes"></svg>
+<div class="wrap"><h1>Running programme</h1><div id="hero"><div class="big">Loading</div><p>Fetching your progress.</p></div></div></header>
+<main class="wrap">
+<div class="view" id="v-today"><div id="today"></div></div>
+<div class="view" id="v-programme" hidden></div>
+<div class="view" id="v-safety" hidden>
+<section><h2>Check your traffic light</h2><p>Check during the session, that evening and the next morning.</p>
+<table class="stack"><thead><tr><th>Light</th><th>Signs</th><th>Action</th></tr></thead><tbody>
+<tr><td style="color:var(--g)">Green</td><td>No symptoms, or pelvic or scar discomfort of 0-2/10 that is gone within 24 hours. Normal muscle soreness.</td><td>Progress.</td></tr>
+<tr><td style="color:var(--a)">Amber</td><td>Pain 3-4/10, mild heaviness, a small leak, doming you can't correct, scar pulling, or symptoms lasting over 24 hours.</td><td>Stop or ease that exercise. Next time, drop one stage or cut load by 20-30%. If it happens twice, see your physio.</td></tr>
+<tr><td style="color:var(--r)">Red</td><td>Pain 5+/10, limping, a bulge or dragging sensation, repeated leaking, pain focused on one bone or at night.</td><td>Stop impact. See your physio or GP before resuming.</td></tr></tbody></table>
+<div class="note red"><h3 style="margin-top:0">Get urgent medical help for</h3><p>Chest pain, breathlessness out of proportion to effort, fainting, a hot, swollen or painful calf, sudden heavy bleeding, or a wound that is opening, hot or oozing.</p><p>In the UK, call 999 in an emergency, or 111 for urgent advice.</p></div>
+<p>Speak to your GP or health visitor about persistent low mood or anxiety.</p></section>
+<section><h2>How hard should it feel?</h2><table><tbody><tr><td>RPE 2-3</td><td>Easy, full conversation</td></tr><tr><td>RPE 4-5</td><td>Steady, sentences</td></tr><tr><td>RPE 6-7</td><td>Comfortably hard, short phrases</td></tr><tr><td>RPE 8</td><td>Hard, a few words</td></tr></tbody></table>
+<p>For strength, reps in reserve (RIR) is how many more good reps you could have done.</p>
+<p><b>Change one thing at a time:</b> duration, then frequency, then hills or speed.</p>
+<p><b>After a bad night</b> (under about 5 broken hours), do the short version at RPE 5 or below, or mobility. No intervals or heavy lifting.</p></section>
+<section><h2>If your tummy domes</h2><p>Exhale on the effort, reduce the range or lighten the load. If the midline still domes, use an easier version. A gap that stays soft but doesn't bulge is not a reason to stop.</p></section>
+<section><h2>What to modify, and when to bring it back</h2><table class="stack"><thead><tr><th>Movement</th><th>For now</th><th>Bring back</th></tr></thead><tbody id="mods"></tbody></table></section>
+<section><h2>If pelvic girdle pain returns</h2><p>Pause running and single-leg work for 3-7 days. Keep bike, two-legged lifts and adductor squeezes if comfortable. Restart one or two stages down. Day to day, swap the side you carry the baby on and sit down to dress.</p></section>
+<section><h2>Feeding, fuel and sleep</h2><ul><li>Feed or express before training, and wear a supportive, non-compressive bra.</li><li>Eat enough. Breastfeeding uses roughly 400-500 kcal a day before training. Have a carb snack before runs, then protein and carbs afterwards. Avoid dieting while you build.</li><li>Drink to thirst, keep calcium up and ask about vitamin D.</li><li>Bone density dips temporarily during breastfeeding, so take shin, foot, hip or groin bone pain seriously.</li><li>Periods may be absent through breastfeeding, so they aren't a reliable check on fuelling. Watch for unusual fatigue, repeated illness, falling milk supply or unwanted weight loss.</li></ul></section>
+<section><h2>Running with a buggy</h2><p>Only use one designed for running, and wait until your baby is old enough. Around 6-9 months is commonly advised, so check the manufacturer and your health visitor. Treat it as extra load and drop your duration at first.</p></section>
+<section><h2>How strong is the evidence?</h2><ul><li><b>Well supported:</b> building towards 120 minutes a week of moderate-to-vigorous activity, and daily pelvic floor training (<a href="https://pubmed.ncbi.nlm.nih.gov/40139673/">2025 Canadian guideline</a>, <a href="https://bmjgroup.com/new-mums-advised-to-do-two-hours-of-moderate-to-vigorous-exercise-a-week">BMJ summary</a>). In women 6-12 months postpartum, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10686295">curl-ups improved strength without widening the gap</a>.</li><li><b>Expert consensus:</b> individual timelines, walk-run progressions and targeted strengthening (<a href="https://bjsm.bmj.com/content/bjsports/58/6/299.full.pdf">BJSM 2024</a>). UK guidance commonly starts around 12 weeks (<a href="https://athleticsni.org/download/files/Returning_to_running_postnatal_guideline_for_medical_health_and_fitness_professionals_managing_this_population.05.pdf">UK guideline</a>, <a href="https://www.stgeorges.nhs.uk/wp-content/uploads/2025/10/PHY_RRPN_01.pdf">St George's NHS leaflet</a>).</li><li><b>Claude's judgement:</b> the exact stages, loads and phase lengths. The gate tests follow commonly used UK checks, but each number wasn't verified against the original. No trials were found on lifting timelines after a C-section, which is why symptoms drive the progression.</li><li><b>Fuel and bone:</b> <a href="https://www.gssiweb.org/sports-science-exchange/article/defying-tradition-return-to-sport-after-childbirth">return to sport and lactation review</a>.</li></ul><p>Your physio's advice overrides anything here.</p></section>
+</div>
+<div class="view" id="v-log" hidden></div>
+</main>
+<div id="toast" role="status" hidden></div>
+<nav aria-label="Pages"><div class="wrap"><a href="#today">Today</a><a href="#programme">Programme</a><a href="#safety">Safety</a><a href="#log">Log</a></div></nav>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),DAY=864e5;
+/* ---------- programme data ---------- */
+const PH=[['Prepare','10-12','Strength base, bike and swim, impact preparation'],['Run/walk','12-16','Run stages 1-4, moderate lifting'],['Continuous running','16-20','Run stages 5-8, heavier lifting, low jumps'],['Build','20-24+','Strides, hills, tempo, power'],['Perform','24-28+','Intervals, long runs, full gym training']];
+const GATE=[
+['At least 12 weeks postpartum, with no red or unresolved amber signs','Brisk 30-minute walk','Each leg: 10-second balance','Each leg: 10 single-leg squats to a chair','Each leg: 20 calf raises (15 or more with good form is enough to start)','Each leg: 20 single-leg bridges (15 or more is enough to start)','Each leg: 20 side-lying leg raises (15 or more is enough to start)','Jog on the spot 1 minute, then 10 small forward bounds and 10 hops per leg','Everything stayed green for 24 hours'],
+['Stage 4 completed twice on green','4 or more strength sessions this phase with no doming'],
+['30 minutes continuous completed 3 times on green','20 pogo jumps and 10 hops per leg, symptom-free','Split squats solid with load'],
+['4 weeks of about 2 runs a week, including hills or tempo','One 45-minute easy run','Strength C completed on green']];
+const Q=[['strA','car1','strB','car2'],...Array(4).fill(['runA','strA','runB','strB'])];
+const NAME={runA:'Run A',runB:'Run B',runC:'Run C',strA:'Strength A',strB:'Strength B',strC:'Strength C',car1:'Easy bike',car2:'Bike intervals',car3:'Swim',core:'Core',mob1:'Mobility 1',mob2:'Mobility 2'};
+const L=[[8,1],[6,2],[6,3],[5,4],[4,6],[3,9],[2,15],[1,30]],LS=[[1,1,1,1,1],[2,2,2,2],[3,3,3],[4,4,4],[6,6],[9,3],[15],[15]];
+const ladder=(n,sh)=>sh?LS[n-1]:Array(L[n-1][0]).fill(L[n-1][1]);
+const ltxt=n=>n===8?'30 min continuous (about 4.5-6 km)':`${L[n-1][0]} × ${L[n-1][1]} min run / 1 min walk`;
+const lsh=n=>n===6?'9 min run, 1 min walk, 3 min run':n>6?'15 min run':`${LS[n-1].length} × ${L[n-1][1]} min / 1 min walk`;
+const B=[
+{n:'Strides',w:25,c:0,k:4,on:.25,off:1.2,t:'4 × 15 sec at RPE 6, 60-75 sec walk between',s:'2 × 15 sec at RPE 6, 60-75 sec walk between',p:'Build to 6 × 20 sec.'},
+{n:'Hills',w:10,c:7,k:6,on:.5,off:1.5,t:'6 × 30 sec on a gentle hill (4-6%) at RPE 6-7, walk down',s:'3 × 30 sec on a gentle hill at RPE 6-7, walk down',p:'Build to 8 reps.'},
+{n:'Tempo',w:10,c:5,k:3,on:5,off:2,t:'3 × 5 min at RPE 6, 2 min easy jog between',s:'2 × 5 min at RPE 6, 2 min easy jog between',p:'Hold the effort level across all reps.'},
+{n:'Longer tempo',w:10,c:5,k:2,on:10,off:3,t:'2 × 10 min at RPE 6-7, 3 min jog between',s:'1 × 10 min at RPE 6-7',p:'Repeat this until you pass the gate.'},
+{n:'Intervals',w:10,c:5,k:6,on:2,off:1.5,t:'6 × 2 min at RPE 7-8, 90 sec jog between',s:'3 × 2 min at RPE 7-8, 90 sec jog between',p:'Build to 8 reps, then 5 × 3 min with 2 min jog.'},
+{n:'Hill reps',w:10,c:5,k:8,on:.75,off:1.75,t:'8 × 45 sec hill at RPE 8, walk or jog down',s:'4 × 45 sec hill at RPE 8, walk or jog down',p:'Build to 10 reps.'},
+{n:'Long tempo',w:10,c:5,k:1,on:20,off:0,t:'20 min continuous at RPE 6-7',s:'10 min continuous at RPE 6-7',p:'Build to 30 min.'}];
+const STR={
+strA:{n:'Lower body and core',x:[
+['1a',['Goblet squat','3 × 8-10'],['Front or goblet squat','3 × 6-8'],['Back or front squat','4 × 4-6']],
+['1b',['Side plank from knees','3 × 20 sec/side'],['Full side plank','3 × 20-30 sec'],['Side plank with top-leg lift','3 × 20 sec']],
+['2a',['Romanian deadlift (RDL)','3 × 8-10'],['Staggered-stance RDL','3 × 8/side'],['Single-leg RDL','3 × 6-8/side']],
+['2b',['Standing calf raise','3 × 12-15'],['Single-leg calf raise','3 × 10-12'],['Weighted single-leg calf raise','3 × 8-10']],
+['3a',['Glute bridge','3 × 10-12'],['Hip thrust','3 × 8-10'],['Heavy hip thrust','3 × 6-8']],
+['3b',['Pallof press','2 × 10/side'],['Pallof press + step','2 × 8/side'],['Cable or band chop','3 × 8/side']]]},
+strB:{n:'Full-body functional',x:[
+['1a',['Kettlebell deadlift, raised if needed','3 × 8'],['Trap-bar or barbell deadlift','3 × 6'],['Deadlift','4 × 4-5']],
+['1b',['Incline press-up','3 × 8-10'],['Press-up or dumbbell bench','3 × 8'],['Bench or weighted press-up','3 × 6-8']],
+['2a',['Low step-up (15-20 cm)','3 × 8/side'],['Split squat','3 × 8/side'],['Bulgarian split squat or walking lunge','3 × 8/side']],
+['2b',['One-arm row','3 × 10/side'],['Row or lat pulldown','3 × 8'],['Assisted or full pull-up','3 × 4-8']],
+['3a',['Half-kneeling press','2 × 8/side'],['Standing press','3 × 8'],['Push press','3 × 5']],
+['3b',["Farmer's carry",'3 × 30 m'],['Suitcase carry','3 × 30 m/side'],['Heavy or front-rack carry','3 × 40 m']]]}};
+const SRPE=['RPE 6, 3 reps in reserve','RPE 7, 2-3 reps in reserve','RPE 8, 2 reps in reserve'],col=p=>p<2?0:p===2?1:2;
+const IMP=[[['Heel drops','2 × 10'],['Jog on the spot','3 × 20 sec'],['Small double-leg hops','2 × 10']],[['Pogo jumps','2 × 15'],['Forward bounds','2 × 6']],[['Single-leg hops','2 × 8/side'],['Low box jump, step down','3 × 4']]],IR=['Rest 45 sec.','Rest 60 sec.','Rest 60-90 sec.'];
+const STC=[{a:[['Kettlebell swing (RPE 6), rest 60 sec','5 × 10'],['Box jump, rest 90 sec','3 × 4']],h:'3 rounds at RPE 6-7, rest 90 sec',b:[['Row','250 m'],['Dumbbell thrusters','8'],['Press-ups','8'],['Carry','30 m']]},{a:[['Heavier kettlebell swing, rest 60 sec','5 × 12'],['Hang power clean or dumbbell snatch, rest 2 min','5 × 3']],h:'4-5 rounds at RPE 7-8, rest 90 sec',b:[['Run','400 m'],['Thrusters','10'],['Burpees','8'],['Swings','10']]}];
+const CORE=[
+[[['Deep breathing, gentle lower-tummy draw-in on the exhale','× 8'],['Heel slides','2 × 10/side'],['Bent-knee fall-outs','2 × 8/side'],['Bird dog','2 × 8/side']],'3 sessions without doming'],
+[[['Dead bug','3 × 6-8/side'],['Incline plank','3 × 20-30 sec'],['Side plank from knees','3 × 20 sec'],['Head lift or small curl-up','2 × 8-10']],'3 sessions with no doming or scar pain'],
+[[['Straight-leg dead bug','3 × 8/side'],['Full plank','3 × 30-40 sec'],['Curl-up','3 × 10-12'],['Bear hold','3 × 20 sec']],'Plank 45 sec and 12 curl-ups under control'],
+[[['Plank shoulder taps','3 × 8/side'],['Slow mountain climbers','3 × 10/side'],['Ab-wheel from knees','3 × 5-8'],['Hollow hold','3 × 15-20 sec']],'Add reps, then load']];
+const PF=[['Pelvic floor: hold up to 10 sec, fully relax','8-10'],['Pelvic floor: quick squeezes, fully relax','10']];
+const MOB={mob1:{m:'10 min, RPE 1-2. One or two rounds, no rest needed.',x:[["Slow breaths in child's pose",'6'],['Cat-cow','× 8'],['Open-book rotation','6/side'],['Half-kneeling hip flexor stretch','30 sec/side'],['Calf stretch','30 sec/side'],['Doorway chest stretch','30 sec']]},mob2:{m:'15-20 min, RPE 2-3. Two rounds, rest 30 sec.',x:[['Glute stretch','40 sec/side'],['Hamstring slides','8/side'],['Clam or side-lying leg raise','12/side'],['Gentle adductor squeeze with cushion','5 × 10 sec'],['Ankle rocks','10/side'],['Thread-the-needle','6/side']]}};
+const bike=(w,k,on,off,c)=>[[w,'e'],...Array(k).fill([[on,'h'],[off,'r']]).flat(),[c,'e']];
+const CAR={car1:{s:['20 min at RPE 3-4',[[20,'e']]],m:['35 min at RPE 3-4',[[35,'e']]],l:['50-60 min at RPE 3-4',[[55,'e']]]},
+car2:{s:['5 min easy, 5 × 1 min at RPE 6 / 1 min easy, 3 min easy',bike(5,5,1,1,3)],m:['8 min easy, 5 × 3 min at RPE 6-7 / 2 min easy, 5 min easy',bike(8,5,3,2,5)],l:['10 min easy, 4 × 6 min at RPE 6-7 / 2 min easy, 10 min easy',bike(10,4,6,2,10)]},
+car3:{s:['10-12 × 50 m at RPE 4, rest 20 sec'],m:['8 × 100 m at RPE 4-5, rest 20-30 sec'],l:['200 m easy, 10 × 100 m at RPE 5-6, 200 m easy']}};
+const MODS=[['Wide or lateral lunges, deep single-leg work','Low step-ups, short range','Phase 2, bodyweight first, pain 0-2/10'],['Full sit-ups, V-ups, toes-to-bar','Core Levels 1-2','Phase 4, after Level 4 without doming'],['Full planks and press-ups','Incline','When incline is dome-free'],['Heavy lifts, breath-holding','Exhale on effort, 3 reps in reserve','Phase 3, brief brace for sets of 4-6'],['Jumps, skipping','Impact add-on','Double-leg, then single-leg, then repeated'],['Burpees','Step back to a bench','Phase 3 stepped, Phase 4 full'],['Kettlebell swings','Deadlift','Phase 3, once deadlifts are solid'],['Steep downhills, trails','Flat routes','Phase 3, short and gentle first'],['Sprinting','Strides at RPE 6','Phase 4, after 4 weeks of intervals']];
+/* ---------- progress: worked out from the log every time ---------- */
+const isRun=i=>i.startsWith('run'),isStr=i=>i.startsWith('str');
+function fold(ev){
+ const s={phase:0,stage:1,gr:0,fast:false,q:0,hold:false,core:1,easy:30,eg:0,b:1,bg:0,nStr:0,strC:0,amb:{},last:null,adj:0,lastStage:1};
+ const enter=p=>{s.phase=p;s.q=0;s.nStr=0;s.strC=0;s.gr=s.eg=s.bg=0;s.stage=p<2?1:5;s.easy=p>3?50:30;s.b=p>3?5:1};
+ for(const e of ev){
+  if(e.k==='phase')enter(e.to),s.adj=e.t;
+  else if(e.k==='stage')s.stage=e.to,s.gr=0,s.adj=e.t;
+  else if(e.k==='easy')s.easy=e.to,s.eg=0,s.adj=e.t;
+  else if(e.k==='fast')s.fast=e.to;
+  else if(e.k==='core')s.core=e.to;
+  else if(e.k==='ok')s.adj=e.t;
+  else if(e.k==='skip')s.q++;
+  else if(e.k==='clear'){s.hold=false;s.amb={};if(s.phase===1||s.phase===2)s.stage=Math.max(1,s.stage-1),s.gr=0}
+  else if(e.k==='do'){
+   s.last=e.t;if(e.id===Q[s.phase][s.q%4])s.q++;
+   if(e.ph!==s.phase){if(e.light==='r')s.hold=true;continue}
+   const c=e.full?1:.5,g=e.light==='g',a=e.light==='a',lad=(e.id==='runA'||e.id==='runB')&&s.phase>0&&s.phase<3;
+   if(lad)s.lastStage=e.lv;
+   if(e.light==='r')s.hold=true;
+   if(g)s.amb[e.id]=0;if(a)s.amb[e.id]=(s.amb[e.id]||0)+1;
+   if(isStr(e.id)&&g){s.nStr++;if(e.id==='strC')s.strC++}
+   if(lad){
+    if(g&&e.lv===s.stage){s.gr+=c;const top=s.phase===1?4:8;if(s.stage<top&&s.gr>=(s.fast&&s.stage<3?1:2))s.stage++,s.gr=0}
+    else if(a)s.stage=Math.max(1,Math.min(s.stage,e.lv)-1),s.gr=0}
+   else if(e.id==='runA'){
+    if(g&&e.lv===s.easy){s.eg+=c;if(s.eg>=2&&s.easy<(s.phase>3?90:45))s.easy+=5,s.eg=0}
+    else if(a)s.easy=Math.max(20,s.easy-5),s.eg=0}
+   else if(e.id==='runB'){
+    if(s.phase===4){if(e.light&&e.lv===s.b)s.b=s.b===7?5:s.b+1}
+    else if(g&&e.lv===s.b){s.bg+=c;if(s.bg>=2&&s.b<4)s.b++,s.bg=0}
+    else if(a)s.b=Math.max(1,s.b-1),s.bg=0}
+  }}
+ return s}
+/* ---------- state ---------- */
+let docs={},ready=false,store=null,msg='',S=fold([]),ui={len:'m',tired:false,pick:null,form:null,ticks:{}},busy=false,late=false,dirty=false,undo=null,tt;
+try{Object.assign(ui,JSON.parse(localStorage.getItem('rtr-ui')||'{}'),{form:null,pick:null})}catch{}
+const keep=()=>{try{localStorage.setItem('rtr-ui',JSON.stringify({len:ui.len,ticks:ui.ticks}))}catch{}};
+const events=()=>Object.entries(docs).filter(([,d])=>d&&d.k).map(([id,d])=>({...d,_id:id})).sort((a,b)=>a.t-b.t||(a._id<b._id?-1:1));
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const when=t=>new Date(t).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+const midnight=t=>new Date(t).setHours(0,0,0,0),ago=t=>Math.round((midnight(Date.now())-midnight(t))/DAY);
+const nid=()=>'e'+Date.now()+Math.random().toString(36).slice(2,6);
+async function save(fn,text,un){if(!ready||busy)return false;busy=true;document.querySelectorAll('[data-w]').forEach(b=>b.disabled=true);let ok=true;
+ try{await fn();toast(text,un)}catch{ok=false;toast('Not saved. Check your connection and try again.')}
+ busy=false;draw(true);return ok}
+const add=(e,text)=>{const id=nid();return save(()=>store.put(id,{t:Date.now(),...e}),text,()=>store.del(id))};
+function toast(t,un){if(!t)return;undo=un||null;const el=$('toast');el.innerHTML=`<span>${esc(t)}</span>${un?'<button data-a="undo">Undo</button>':''}`;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,8000)}
+/* ---------- session content ---------- */
+const runs=a=>a.flatMap((m,i)=>i?[[1,'r'],[m,'h']]:[[m,'h']]);
+const pairRows=(id,p,n)=>STR[id].x.slice(0,n*2).map(r=>[r[0]+'  '+r[col(p)+1][0],r[col(p)+1][1]]);
+function lvOf(id){return id==='runB'&&S.phase>2?S.b:id==='runA'&&S.phase>2?S.easy:isRun(id)?S.stage:0}
+function session(id,len){ /* {sub, main, segs, key, groups:[[title,rows,note]], tips[], full} */
+ const p=S.phase,sh=len==='s',o={sub:'',groups:[],tips:[],full:!sh};
+ if(isRun(id)){
+  o.tips.push('Warm up first: 3 min brisk walk, then 10 each of calf raises, leg swings, squats and marches. Finish with a 3-5 min walk.');
+  if(p<3){const n=id==='runC'?Math.max(1,S.stage-2):S.stage;o.sub=`Stage ${n}`;o.main=sh?lsh(n):ltxt(n);o.segs=runs(ladder(n,sh));o.key=['','Run','Walk'];
+   o.tips.push(`Run at RPE ${id==='runC'?'3':'3-4'} on flat, even ground, with short, quick steps. Forget your old pace.`)}
+  else if(id==='runB'){const b=B[S.b-1],k=sh?Math.ceil(b.k/2):b.k,on=sh&&S.b===7?10:b.on,w=sh?5:b.w,c=sh?3:b.c;
+   o.sub=b.n;o.main=`${w} min easy, ${sh?b.s:b.t}${c?`, ${c===7?'5-10':c} min easy`:''}`;
+   o.segs=[[w,'e'],...Array.from({length:k},(_,i)=>i<k-1||!c?[[on,'h'],[b.off,'r']]:[[on,'h']]).flat(),[c,'e']].filter(x=>x[0]);o.key=['Easy','Hard',b.off?'Recover':''];o.tips.push(b.p)}
+  else if(id==='runA'){const m=sh?15:len==='m'?Math.min(35,S.easy):S.easy;o.full=m===S.easy;o.sub=p>3?'Long run':'Easy run';o.main=`${m} min at RPE 3-4`;o.segs=[[m,'e']];o.key=['Easy','',''];
+   if(!o.full)o.tips.push(`Your full target is ${S.easy} min. This version counts as half towards the next step.`);
+   if(S.easy>=(p>3?75:45))o.tips.push(p>3?'Hold at 75-90 min for 3-4 weeks before planning a race.':'You are at the 45-minute target for this phase.')}
+  else{o.sub='Easy run';o.main=(p>3?(sh?'15-20 min':'30-45 min'):sh?'15-20 min':'20-30 min, up to 35')+' at RPE 3';o.segs=[[sh?18:p>3?37:25,'e']];o.key=['Easy','',''];if(p>3&&!sh)o.tips.push('Optional: 4 strides.')}
+  if(len==='l'&&id!=='runC'&&!(id==='runA'&&S.easy>40&&p>2)){const n=[0,1,2,3].map(i=>Q[p][(S.q+i)%4]).find(isStr)||'strB';o.groups.push(['Then, if you still have time: '+NAME[n]+', pair 1',pairRows(n,p,1),'Rest 60 sec between exercises and 90 sec after the pair.'])}
+ }else if(id==='strC'){const c=STC[p>3?1:0];o.sub='Power and conditioning';o.main='A hard session. Leave 24 hours before a harder run.';
+  o.groups.push(['Power',c.a]);if(!sh)o.groups.push(['Circuit: '+c.h,c.b],['Core',p>3?[['Hanging knee raise','3 × 8']]:CORE[S.core-1][0].slice(0,2)]);
+  o.tips.push(sh?'Short version: power only. You can swap it for the circuit.':'Reach 5 rounds on green before chasing times.')}
+ else if(isStr(id)){const n=sh?1:len==='m'?2:3;o.sub=STR[id].n;o.main=SRPE[col(p)];
+  o.groups.push(['Warm-up, 3-5 min',[['Squats, hip hinges, band rows','10 each'],['Slow breaths','5']]]);
+  if(!sh&&p<3&&!S.hold)o.groups.push(['Impact add-on, twice weekly',IMP[p],IR[p]]);
+  for(let i=0;i<n;i++)o.groups.push(['Pair '+(i+1),pairRows(id,p,3).slice(i*2,i*2+2)]);
+  if(len==='l')o.groups.push(['Core, Level '+S.core,CORE[S.core-1][0],'Rest 30-45 sec.']);
+  o.tips.push('Alternate the two exercises in each pair. Rest 60 sec between them and 90 sec after the pair.'+(p>2?' Rest 2-3 min on the heavy lifts.':''),'Exhale through the effort. Choose the load by reps in reserve, not old maxes.','Top reps in every set, good form and green for 2 sessions: add 2.5-5% or the next dumbbell. At home, lower for 3-4 sec or add reps.')}
+ else if(id==='core'){o.sub='Level '+S.core;o.main='5-10 min, 3-4 times a week. Rest 30-45 sec.';o.groups.push(['Exercises',CORE[S.core-1][0]],['Pelvic floor, daily',PF]);o.tips.push("Do your physio's exercises first. If they clash with these, theirs win.",'Move on when: '+CORE[S.core-1][1]+'. Change your level under Programme.')}
+ else if(MOB[id]){o.sub=id==='mob1'?'Reset':"Runner's hips";o.main=MOB[id].m;o.groups.push(['Exercises',MOB[id].x]);o.tips.push('Add range only while it stays comfortable. If wide stretches provoke pelvic pain, keep them small.')}
+ else{const c=CAR[id][len];o.sub=id==='car2'?'Hard session':'Low impact';o.main=c[0];o.segs=c[1];o.key=id==='car2'?['Easy','Hard','Recover']:['Easy','',''];
+  o.tips.push(id==='car1'?'Stay seated, and adjust the saddle if you feel pubic pressure.':'Add 1 rep every 2 green sessions.');
+  if(id==='car2')o.tips.push(p<3?'Limit this to once a week in Phases 0-2.':'',p>1?'You can now go up to RPE 8.':'','Stay seated, and adjust the saddle if you feel pubic pressure.');
+  if(id==='car3')o.tips.push('Begin with front crawl. Breaststroke kick can aggravate pelvic girdle pain.')}
+ o.tips=o.tips.filter(Boolean);return o}
+const strip=o=>o.segs?`<div class="strip" aria-hidden="true">${o.segs.map(([m,k])=>`<i class="${k}" style="flex:${m}"></i>`).join('')}</div><div class="key">${[['#c8674d',0],['var(--sky)',1],['#5b4d46',2]].filter(k=>o.key[k[1]]).map(([c,i])=>`<span><i style="background:${c}"></i>${o.key[i]}</span>`).join('')}</div>`:'';
+/* ---------- drawing ---------- */
+const cur=()=>ui.pick||Q[S.phase][S.q%4],len=()=>ui.tired?'s':ui.len,noLen=i=>i==='core'||i==='mob1'||i==='mob2';
+const lights=(id,v)=>`<div class="row">${[['g','Green'],['a','Amber'],['r','Red']].map(([k,n])=>`<button class="light ${k}" data-w data-a="light" data-id="${id}" data-v="${k}" aria-pressed="${v===k}">${n}</button>`).join('')}</div>`;
+const nm=e=>NAME[e.id]+(e.id==='runA'||e.id==='runB'||e.id==='runC'?e.ph<3?(e.id==='runC'?'':', stage '+e.lv):e.id==='runB'?', '+B[e.lv-1].n.toLowerCase():'':'');
+function lanes(){const p=S.phase;$('lanes').innerHTML=[0,1,2,3,4].map(i=>{const r=330-i*52;return`<circle cx="470" cy="330" r="${r}" fill="${i===p&&ready?'#bd4a2e':'#a2371e'}" stroke="#f7e6dd" stroke-opacity=".55" stroke-width="3"/>`}).join('')+'<circle cx="470" cy="330" r="70" fill="#7d2814" stroke="#f7e6dd" stroke-opacity=".55" stroke-width="3"/>'+[0,1,2,3,4].map(i=>`<text x="470" y="${330-304+i*52+13}" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="36" fill="#fff" fill-opacity="${i===p&&ready?1:.45}">${i}</text>`).join('')}
+function draw(force){
+ const f=document.activeElement;if(!force&&f&&f.closest&&f.closest('.form')&&/INPUT|SELECT/.test(f.tagName)){dirty=true;return}dirty=false;
+ const ev=events();S=fold(ev);lanes();
+ if(!ready){$('today').innerHTML=late?`<div class="note"><p>Your progress can't be reached yet. Still trying. The Programme and Safety pages work meanwhile.</p></div>`:'';drawProg();drawLog(ev);return}
+ const id=cur(),ln=noLen(id)?'m':len(),o=session(id,ln),blocked=S.hold&&(isRun(id)||id==='strC');
+ $('hero').innerHTML=`<div class="big">${NAME[id]}</div><p>${ui.pick?'Chosen by you':'Next in your queue'}. Phase ${S.phase}, ${PH[S.phase][0].toLowerCase()}.</p>
+ ${noLen(id)?'':`<div class="row seg" role="group" aria-label="Time you have">${[['s','15-20 min'],['m','30-40 min'],['l','45-60 min']].map(([k,t])=>`<button data-a="len" data-v="${k}" aria-pressed="${len()===k}" ${ui.tired?'disabled':''}>${t}</button>`).join('')}</div>`}
+ <div class="row seg" style="margin-top:8px"><button data-a="tired" aria-pressed="${ui.tired}">Bad night</button></div>`;
+ let h=app||matchMedia('(min-width:900px)').matches?'':`<div class="note"><p><b>Install this first, then start logging.</b> iPhone: in Safari, tap Share, then Add to Home Screen. Android: in Chrome, open the menu, then Add to Home screen. On iPhone, sessions logged here don't carry into the installed app.</p></div>`;
+ if(S.hold)h+=`<div class="note red"><p><b>Impact is paused after a red sign.</b> No running, jumping or Strength C until your physio or GP has seen you. Bike, two-legged lifts and mobility are fine only if comfortable. See Safety for urgent signs.</p><div class="row"><button data-w data-a="clear">My physio or GP has cleared me</button></div></div>`;
+ const pend=ev.filter(e=>e.k==='do'&&!e.light).slice(-3);
+ for(const e of pend)h+=`<div class="note"><p><b>${esc(nm(e))}, ${ago(e.t)===0?'today':ago(e.t)===1?'yesterday':when(e.t)}: how did your body respond?</b><br><span class="dim">${ago(e.t)<1?'Answer tomorrow morning, or now if something felt wrong.':'Include that evening and the morning after. Your progress moves when you answer.'}</span></p>${lights(e._id)}</div>`;
+ const rep=Object.entries(S.amb).filter(([,n])=>n>1);
+ if(rep.length&&!S.hold)h+=`<div class="note"><p><b>Amber twice in a row on ${rep.map(([k])=>NAME[k]).join(' and ')}.</b> See your physio before you build on it.</p></div>`;
+ const gap=S.last?ago(S.last):0;
+ if(gap>7&&S.adj<=S.last){const lad=S.phase===1||S.phase===2,b=(a,v,t)=>`<button data-w data-a="${a}" data-v="${v}">${t}</button>`;
+  h+=`<div class="note"><p><b>Welcome back. It's been ${gap} days.</b> ${gap<15?'Repeat your last run stage and lift 10% lighter.':gap<29?`Drop ${lad?'2 run stages':'your run duration by 30%'} and lift 20-30% lighter.`:'Repeat the gate for your phase and restart at its beginning.'}</p><div class="row">${gap>28?b('phase',S.phase,'Restart Phase '+S.phase):lad?b('stage',gap<15?Math.min(S.stage,S.lastStage):Math.max(1,S.stage-2),'Set run stage '+(gap<15?Math.min(S.stage,S.lastStage):Math.max(1,S.stage-2))):gap>14&&S.phase>2?b('easy',Math.max(20,Math.round(S.easy*.7/5)*5),'Set easy run to '+Math.max(20,Math.round(S.easy*.7/5)*5)+' min'):''}${b('ok','','Got it')}</div></div>`}
+ h+=`<div class="queue" role="group" aria-label="Queue">${[0,1,2,3].map(i=>{const x=Q[S.phase][(S.q+i)%4];return`<button data-a="pick" data-v="${x}" class="${i?'':'now'}" aria-pressed="${x===id}">${NAME[x]}<small>${i?'then':'next'}</small></button>`}).join('')}</div>`;
+ h+=`<h2>${o.sub}</h2><p>${o.main}</p>${ui.tired?'<div class="note"><p>Short version, RPE 5 or below. No intervals or heavy lifting. Mobility 1 is a good swap.</p></div>':''}${strip(o)}`;
+ const tk=ui.ticks[id]||{};let n=0;
+ h+=o.groups.map(([t,rows,note])=>`<h3>${t}</h3>${note?`<p class="dim">${note}</p>`:''}${rows.map(([a,b])=>{const k=t.slice(0,6)+a;n++;return`<label class="item ${tk[k]?'t':''}"><input type="checkbox" id="t${n}" data-a="tick" data-v="${esc(k)}" ${tk[k]?'checked':''}><span>${a}</span><b>${b}</b></label>`}).join('')}`).join('');
+ h+=`<ul style="margin-top:16px">${o.tips.map(t=>`<li>${t}</li>`).join('')}</ul>`;
+ const prev=ev.filter(e=>e.k==='do'&&e.id===id&&e.note).pop();
+ if(prev)h+=`<p class="note">Last time (${when(prev.t)}): ${esc(prev.note)}</p>`;
+ if(blocked)h+=`<div class="row"><button class="go" data-a="pick" data-v="car1">Do the easy bike instead</button>${ui.pick?'':'<button data-w data-a="skip">Skip</button>'}</div>`;
+ else if(ui.form){const F=ui.form;h+=`<div class="form"><h3 style="margin:0">Finish ${NAME[id]}</h3><div class="lab" id="lr">How hard was it? (RPE)</div><div class="rpe" role="group" aria-labelledby="lr">${[1,2,3,4,5,6,7,8,9,10].map(i=>`<button data-a="rpe" data-v="${i}" aria-pressed="${F.rpe===i}">${i}</button>`).join('')}</div>
+ <label for="fs">Sleep last night</label><select id="fs"><option value="">Not noted</option>${['Good','Okay','Bad'].map(x=>`<option ${F.sleep===x?'selected':''}>${x}</option>`).join('')}</select>
+ <label for="fn">Weights or notes</label><input id="fn" maxlength="300" value="${esc(F.note)}" autocomplete="off">
+ <label for="fd">Date, if not today</label><input id="fd" type="date" max="${today()}" value="${esc(F.date)}">
+ <div class="row" style="margin-top:16px"><button class="go" data-w data-a="done">Save session</button><button data-a="cancel">Cancel</button></div></div>`}
+ else h+=`<div class="row"><button class="go" data-w data-a="finish">Finished</button>${ui.pick?'<button data-a="pick" data-v="">Back to queue</button>':'<button data-w data-a="skip">Skip</button>'}</div>`;
+ const ex=['core','mob1','mob2',...(S.phase===2&&S.stage>4||S.phase>2?['runC']:[]),...(S.phase>2?['strC']:[]),...['car1','car2','car3'].filter(x=>!Q[S.phase].includes(x))];
+ h+=`<h3>Extras, when you have time</h3><div class="row">${ex.map(x=>`<button data-a="pick" data-v="${x}" aria-pressed="${x===id}">${NAME[x]}</button>`).join('')}</div>`;
+ if(S.phase>0&&S.phase<3)h+=`<h3>Run ladder</h3><p>Stage ${S.stage} of 8. ${S.gr} of ${S.stage===8?3:S.fast&&S.stage<3?1:2} green sessions done. A short version counts as half.${S.phase===1&&S.stage===4?' Stage 5 opens in Phase 2.':''}</p>`;
+ if(S.phase<4){const g=GATE[S.phase],t=(docs['gate'+S.phase]||{}).ticks||[],all=g.every((_,i)=>t[i]);
+  const hint=S.phase===1?`Logged on green: stage 4, ${S.stage===4?S.gr:0} of 2. Strength, ${S.nStr} of 4.`:S.phase===2?`Logged on green: 30 minutes continuous, ${S.stage===8?S.gr:0} of 3.`:S.phase===3?`Easy run target: ${S.easy} min. Strength C on green: ${S.strC}.`:'Ask your physio to check your gap under load, your pelvic floor standing and hopping, and single-leg tests before your first run.';
+  h+=`<h3>Ready for Phase ${S.phase+1}?</h3><p class="dim">${hint}</p>${g.map((x,i)=>`<label class="item ${t[i]?'t':''}"><input type="checkbox" data-w id="g${i}" data-a="gate" data-v="${i}" ${t[i]?'checked':''}><span>${x}</span></label>`).join('')}<p style="margin-top:14px"><button data-w data-a="phase" data-v="${S.phase+1}" ${all&&!S.hold?'':'disabled'}>Start Phase ${S.phase+1}</button></p>`}
+ if(msg)h+=`<p class="small dim">${msg}</p>`;
+ $('today').innerHTML=h;drawProg();drawLog(ev)}
+const T=(head,rows,here=-1)=>`<table class="stack"><thead><tr>${head.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr class="${i===here?'here':''}">${r.map((c,j)=>`<td data-l="${esc(head[j])}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const li=a=>a.map(x=>x[0]+' '+x[1]).join('<br>');
+function drawProg(){const p=S.phase,d=ready?'':'disabled';
+$('v-programme').innerHTML=`<div class="scroll">${[['Phases','ph'],['Which session?','wh'],['Running','ru'],['Strength','st'],['Core','co'],['Cardio','ca'],['Mobility','mo']].map(([t,i])=>`<button data-a="jump" data-v="p-${i}">${t}</button>`).join('')}</div>
+<section id="p-ph"><h2>Phases</h2><p>Weeks are estimates. You change phase by passing a gate.</p>${T(['Phase','Weeks postpartum','Focus'],PH.map((x,i)=>[i+' '+x[0],x[1],x[2]]),p)}
+<p>Already further on, or need to step back? Set your phase here.</p><div class="row">${PH.map((x,i)=>`<button data-w ${d} data-a="phase" data-v="${i}" aria-pressed="${i===p}">Phase ${i}</button>`).join('')}</div>
+${GATE.map((g,i)=>`<h3>Gate ${i} to ${i+1}</h3><ul>${g.map(x=>`<li>${x}</li>`).join('')}</ul>`).join('')}</section>
+<section id="p-wh"><h2>Which session should I do?</h2><p>Do the next one in the queue and pick up where you left off.</p>
+<h3>By sessions in your week</h3>${T(['Sessions','Do'],[['1','Run plus the first two strength exercises, or Strength B'],['2','1 run and Strength B'],['3','Run A, Strength A or B (alternate), Run B'],['4','Run A, Strength A, Run B, Strength B'],['5 or more','Add cardio or Run C. Keep at least 1 full rest day']])}
+<p>In Phase 0, bike sessions take the place of runs.</p>
+<h3>By time</h3>${T(['Time','Good combinations'],[['15-20 min','Short run, or strength pair 1, or core and mobility'],['30-40 min','Full run, or strength pairs 1 and 2'],['45-60 min','Full strength and core, or a 20-25 min run and strength pair 1']])}
+<h3>Recovery</h3><ul><li>About 48 hours between runs in Phases 1-2. From Phase 3, back-to-back days are fine occasionally if one is easy.</li><li>24 hours between heavy legs and a harder run.</li><li>On a shared day, run first and lift after, ideally hours apart.</li><li>48 hours between strength sessions using the same muscles.</li><li>Every 4th week, cut volume by about a third. A week disrupted by the baby counts.</li></ul>
+<h3>After missed time</h3>${T(['Gap','Restart'],[['Up to 7 days','Carry on. Never double up'],['8-14 days','Repeat your last run stage and lift 10% lighter'],['2-4 weeks','Drop 2 run stages, or 30% of duration, and lift 20-30% lighter'],['Over 4 weeks, or after illness','Repeat the gate for your phase and restart at its beginning']])}</section>
+<section id="p-ru"><h2>Running</h2><h3>Phases 1-2: run/walk ladder</h3><p>Runs A and B both use it. RPE 3-4. Two green sessions move you up. Amber takes you back one stage. Run C is two stages below your current one, at RPE 3, once you reach stage 5.</p>
+${T(['Stage','Session','Short version'],L.map((_,i)=>[i+1,ltxt(i+1),lsh(i+1)]),p>0&&p<3?S.stage-1:-1)}
+${p===1||p===2?`<p>Set your stage:</p><div class="row">${L.map((_,i)=>i+1).filter(i=>p===2||i<5).map(i=>`<button data-w ${d} data-a="stage" data-v="${i}" aria-pressed="${i===S.stage}">${i}</button>`).join('')}</div>`:''}
+<p style="margin-top:14px"><b>Fast track:</b> if stages 1 and 2 feel effortless and stay green, do each just once. From stage 3, always do two, because fitness returns faster than tendon, bone and pelvic tolerance.</p><button data-w ${d} data-a="fast" aria-pressed="${S.fast}">Fast track ${S.fast?'on':'off'}</button>
+<h3>Phase 3: build</h3><p>Run A: 30 min at RPE 3-4. Add 5 min every 2 green runs, to 45 min. Run C: 20-30 min at RPE 3, up to 35 min. Run B goes through these, 2 green sessions each:</p>
+${T(['Run B','Session','Progress'],B.slice(0,4).map(b=>[b.n,`${b.w} min easy, ${b.t}${b.c?`, ${b.c===7?'5-10':b.c} min easy`:''}`,b.p]),p===3?S.b-1:-1)}
+<h3>Phase 4: perform</h3><p>Run A: 50 min at RPE 3-4. Add 5-10 min every other long run. At 75-90 min, hold for 3-4 weeks before planning a race. Run C: 30-45 min at RPE 3, optional 4 strides. Run B rotates:</p>
+${T(['Run B','Session','Progress'],B.slice(4).map(b=>[b.n,`${b.w} min easy, ${b.t}, ${b.c} min easy`,b.p]),p===4?S.b-5:-1)}
+<p>One hard run a week is enough at first. Add a second only after 6-8 green weeks at 3 runs. Leave marathon training until 75-90 min runs have been routine for a month or more.</p></section>
+<section id="p-st"><h2>Strength</h2><p>Short is pair 1, medium is pairs 1-2, long is all three plus core.</p>
+${['strA','strB'].map(k=>`<h3>${NAME[k]}: ${STR[k].n.toLowerCase()}</h3>${T(['Pair','Phase 0-1','Phase 2','Phase 3-4'],[['Effort',...SRPE],...STR[k].x.map(r=>[r[0],...r.slice(1).map(c=>c[0]+' '+c[1])])])}`).join('')}
+<h3>Strength C: power and conditioning, from Phase 3</h3>${T(['Part','Phase 3','Phase 4'],[['Power',li(STC[0].a),li(STC[1].a)],['Circuit',STC[0].h+':<br>'+li(STC[0].b),STC[1].h+':<br>'+li(STC[1].b)],['Core','Your current core level, 5 min','Hanging knee raise 3 × 8']])}
+<h3>Impact add-on, twice weekly after the warm-up</h3>${T(['Phase','Do'],IMP.map((x,i)=>[i,li(x)+'<br>'+IR[i]]))}<p>From Phase 3, Strength C covers this.</p></section>
+<section id="p-co"><h2>Core and abdominal rehab</h2><p>Do your physio's exercises first. If they clash with these, theirs win. Start at Level 1-2 and aim for Level 3 before Phase 3.</p>${T(['Level','Exercises','Move on when'],CORE.map((c,i)=>[i+1,li(c[0]),c[1]]),S.core-1)}
+<p>Set your level:</p><div class="row">${[1,2,3,4].map(i=>`<button data-w ${d} data-a="core" data-v="${i}" aria-pressed="${i===S.core}">Level ${i}</button>`).join('')}</div>
+<h3>Pelvic floor, daily</h3><p>8-10 squeezes held up to 10 sec, then 10 quick ones, fully relaxing between each. If you notice pain or difficulty relaxing, pause and ask your physio.</p><h3>Scar</h3><p>Once fully healed, massage gently for 3-5 min most days, moving the skin in all directions.</p></section>
+<section id="p-ca"><h2>Low-impact cardio</h2>${T(['Session','15-20 min','30-40 min','45-60 min'],['car1','car2','car3'].map(k=>[NAME[k],CAR[k].s[0],CAR[k].m[0],CAR[k].l[0]]))}<p>Add 1 rep every 2 green sessions. From Phase 2, bike intervals can reach RPE 8. Hard bike work rebuilds your engine while your running stays easy.</p></section>
+<section id="p-mo"><h2>Mobility and recovery</h2>${['mob1','mob2'].map(k=>`<h3>${NAME[k]}: ${k==='mob1'?'reset':"runner's hips"}</h3><p>${MOB[k].m}</p><ul>${MOB[k].x.map(x=>`<li>${x[0]}, ${x[1]}</li>`).join('')}</ul>`).join('')}</section>`}
+const EV={phase:e=>'Started Phase '+e.to,stage:e=>'Run stage set to '+e.to,easy:e=>'Easy run set to '+e.to+' min',fast:e=>'Fast track '+(e.to?'on':'off'),core:e=>'Core level '+e.to,skip:()=>'Skipped a session',clear:()=>'Cleared by physio or GP',ok:()=>'Restarted after a break'};
+function drawLog(ev){const d=ev.filter(e=>e.k==='do'),w=d.filter(e=>ago(e.t)<7);
+$('v-log').innerHTML=`<h2>Last 7 days</h2><div class="stats">${[['Runs',w.filter(e=>isRun(e.id)).length],['Strength',w.filter(e=>isStr(e.id)).length],['Other',w.filter(e=>!isRun(e.id)&&!isStr(e.id)).length]].map(([t,n])=>`<div><div class="big">${ready?n:'-'}</div>${t}</div>`).join('')}</div><h2>All sessions</h2>${!ready?'<p>Loading your log.</p>':ev.length?'':'<p>Your finished sessions will appear here. Start with the one under Today.</p>'}
+${ev.slice().reverse().map(e=>`<div class="entry">${e.k==='do'?`<b>${esc(nm(e))}</b> <span class="dim">${when(e.t)}, ${{s:'short',m:'medium',l:'long'}[e.len]||''}${e.rpe?', RPE '+esc(e.rpe):''}${e.sleep?', sleep '+esc(String(e.sleep).toLowerCase()):''}</span>${e.note?`<br>${esc(e.note)}`:''}<div class="row">${e.light==='n'?'':lights(e._id,e.light)}<button data-w data-a="del" data-id="${e._id}">Delete</button></div>`:`<span class="dim">${when(e.t)}: ${EV[e.k]?EV[e.k](e):''}</span> <button data-w data-a="del" data-id="${e._id}">Delete</button>`}</div>`).join('')}<h2 style="margin-top:36px">Backup</h2><p>Your progress is on this phone only. A backup lets you restore it, or move it to a new phone. Restoring replaces what is here now.</p><div class="row"><button data-a="backup">Save a backup</button></div><label for="rf" style="display:block;margin:14px 0 6px">Restore from a backup file</label><input type="file" id="rf" accept=".json,application/json">`}
+/* ---------- actions ---------- */
+const num=v=>+v;
+const act={backup:()=>{backup();return 1},
+ len:b=>{ui.len=b.dataset.v},tired:()=>{ui.tired=!ui.tired},
+ pick:b=>{const v=b.dataset.v;ui.pick=v&&v!==Q[S.phase][S.q%4]?v:null;ui.form=null},
+ finish:()=>{ui.form={rpe:null,sleep:'',note:'',date:''}},cancel:()=>{ui.form=null},rpe:b=>{ui.form.rpe=+b.dataset.v},
+ tick:b=>{const t=ui.ticks[cur()]??={};b.checked?t[b.dataset.v]=1:delete t[b.dataset.v]},
+ jump:b=>{$(b.dataset.v).scrollIntoView();return 1},
+ undo:async()=>{const u=undo;undo=null;$('toast').hidden=true;if(u)await save(u,'Undone.')},
+ done:async()=>{const id=cur(),F=ui.form,ln=noLen(id)?'m':len(),o=session(id,ln);let t=Date.now();if(F.date&&F.date<today()){const[y,m,d]=F.date.split('-').map(Number);t=new Date(y,m-1,d,12).getTime()}
+  const mob=id.startsWith('mob');
+  if(await add({k:'do',t,id,ph:S.phase,len:ln,lv:lvOf(id),full:o.full,rpe:F.rpe,sleep:F.sleep,note:F.note.trim(),light:mob?'n':null},NAME[id]+' saved.')){ui.form=null;ui.pick=null;ui.tired=false;delete ui.ticks[id];draw(true);scrollTo(0,0)}},
+ light:async b=>{const id=b.dataset.id,{...d}=docs[id],old=S.phase<3?S.stage:0,v=b.dataset.v;if(!d.k||d.light===v)return;
+  await save(()=>store.put(id,{...d,light:v}),'',null);const n=S.phase<3?S.stage:0;
+  toast(v==='r'?'Red noted. Impact is paused.':n>old?`Green. You're up to stage ${n}.`:n<old?`Amber. Back to stage ${n}.`:v==='g'?'Green noted.':'Amber noted. Ease off next time.',()=>store.put(id,d))},
+ del:async b=>{const id=b.dataset.id,{...d}=docs[id];await save(()=>store.del(id),'Deleted.',()=>store.put(id,d))},
+ gate:async b=>{const k='gate'+S.phase,t=[...((docs[k]||{}).ticks||[])];while(t.length<GATE[S.phase].length)t.push(false);t[+b.dataset.v]=b.checked;await save(()=>store.put(k,{ticks:t}))},
+ phase:b=>{ui.pick=ui.form=null;return add({k:'phase',to:num(b.dataset.v)},'Phase '+b.dataset.v+' started.')},
+ stage:b=>add({k:'stage',to:num(b.dataset.v)},'Run stage '+b.dataset.v+' set.'),
+ easy:b=>add({k:'easy',to:num(b.dataset.v)},'Easy run set to '+b.dataset.v+' min.'),
+ core:b=>add({k:'core',to:num(b.dataset.v)},'Core level '+b.dataset.v+' set.'),
+ fast:()=>add({k:'fast',to:!S.fast},'Fast track '+(S.fast?'off.':'on.')),
+ ok:()=>add({k:'ok'},'Noted.'),clear:()=>add({k:'clear'},'Impact is back, one run stage down.'),
+ skip:()=>{ui.form=null;return add({k:'skip'},'Skipped.')}};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const r=await act[b.dataset.a](b);keep();if(r===1)return;
+ const id=b.id;draw(true);if(id&&$(id))$(id).focus({preventScroll:true});if(b.dataset.a==='finish')document.querySelector('.form').scrollIntoView({block:'nearest'})});
+document.addEventListener('input',e=>{const k={fs:'sleep',fn:'note',fd:'date'}[e.target.id];if(k&&ui.form){ui.form[k]=e.target.value;keep()}});
+document.addEventListener('focusout',()=>setTimeout(()=>dirty&&draw(),0));
+document.addEventListener('visibilitychange',()=>document.hidden||draw());
+function route(){let h=location.hash.slice(1);if(!['today','programme','safety','log'].includes(h))h='today';for(const v of['today','programme','safety','log'])$('v-'+v).hidden=v!==h;document.querySelector('.hero').hidden=h!=='today';document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0)}
+addEventListener('hashchange',route);
+/* ---------- saving ---------- */
+const KEY='rtr-docs',app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function connect(){
+ try{docs=clean(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{docs={}}
+ const w=d=>{localStorage.setItem(KEY,JSON.stringify(d));docs=d};
+ store={put:async(i,d)=>w({...docs,[i]:d}),del:async i=>{const{[i]:_,...r}=docs;w(r)},all:async d=>w(d)};
+ navigator.storage?.persist?.();ready=true;msg='Progress is saved on this phone only. Save a backup under Log now and then.';draw(true)}
+/* keep only entries this page could have written */
+function clean(o){const out={},n=(v,a,b)=>Number.isFinite(v)&&v>=a&&v<=b,T={phase:[0,4],stage:[1,8],easy:[15,90],core:[1,4]};
+ for(const[i,d]of Object.entries(o&&typeof o==='object'?o:{})){if(!/^(e[0-9a-z]+|gate[0-3])$/.test(i)||!d||typeof d!=='object')continue;
+  if(i[0]==='g'){if(Array.isArray(d.ticks))out[i]={ticks:d.ticks.map(Boolean)};continue}
+  if(!n(d.t,1,1e14))continue;
+  if(d.k==='do'){if(Object.hasOwn(NAME,d.id)&&n(d.ph,0,4)&&n(d.lv,0,90)&&(d.id!=='runB'||d.ph<3||n(d.lv,1,7)))out[i]={k:'do',t:d.t,id:d.id,ph:d.ph,lv:d.lv,len:'sml'.includes(d.len)?d.len:'m',full:!!d.full,rpe:n(d.rpe,1,10)?d.rpe:null,sleep:String(d.sleep||'').slice(0,20),note:String(d.note||'').slice(0,300),light:['g','a','r','n'].includes(d.light)?d.light:null}}
+  else if(T[d.k]){if(Number.isInteger(d.to)&&n(d.to,...T[d.k]))out[i]={k:d.k,t:d.t,to:d.to}}
+  else if(d.k==='fast')out[i]={k:'fast',t:d.t,to:!!d.to};
+  else if(['skip','clear','ok'].includes(d.k))out[i]={k:d.k,t:d.t}}
+ return out}
+async function backup(){const f=new File([JSON.stringify({app:'run-plan',v:1,docs})],'run-plan-backup-'+today()+'.json',{type:'application/json'});
+ if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
+ const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),6e4);toast('Backup file saved to downloads.')}
+document.addEventListener('change',async e=>{if(e.target.id!=='rf'||!e.target.files[0])return;let d;
+ try{const j=JSON.parse(await e.target.files[0].text());if(j.app!=='run-plan')throw 0;d=clean(j.docs)}catch{toast("That isn't a backup from this app. Nothing was changed.");return}
+ const old=docs;await save(()=>store.all(d),'Backup restored.',()=>store.all(old))});
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+$('mods').innerHTML=MODS.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+document.querySelectorAll('#v-safety .stack').forEach(t=>t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=t.rows[0].cells[i].textContent)));
+route();connect();
+}
+</script></body></html>
