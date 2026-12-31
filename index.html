@@ -307,8 +307,8 @@ function draw(force){
  const ev=events();S=fold(ev);lanes();
  if(!ready){$('now').innerHTML=late?`<div class="note"><p>Your progress can't be reached yet. Still trying. The Programme and Safety pages work meanwhile.</p></div>`:'';drawProg();drawLog(ev);return}
  const id=cur(),ln=noLen(id)?'m':len(),o=session(id,ln),blocked=S.hold&&(isRun(id)||id==='strC');
- $('hero').innerHTML=`<div class="big">${NAME[id]}</div><p>${ui.pick?'Chosen by you':'Next in your queue'}. Phase ${S.phase}, ${PH[S.phase][0].toLowerCase()}.${ui.tired?' Short, easy version after a bad night.':''}</p>
- <div class="opts">${noLen(id)?'':`<div class="row seg" role="group" aria-label="Time you have">${[['s','15-20 min'],['m','30-40 min'],['l','45-60 min']].map(([k,t])=>`<button data-a="len" data-v="${k}" aria-pressed="${!ui.tired&&ui.len===k}">${t}</button>`).join('')}</div>`}
+ $('hero').innerHTML=`<div class="big">${NAME[id]}</div><p>${ui.pick?'Chosen by you':'Next in your queue'}. Phase ${S.phase}, ${PH[S.phase][0].toLowerCase()}.</p>
+ <div class="opts">${noLen(id)?'':`<div class="row seg" role="group" aria-label="Time you have">${[['s','15-20 min'],['m','30-40 min'],['l','45-60 min']].map(([k,t])=>`<button data-a="len" data-v="${k}" aria-pressed="${len()===k}" ${ui.tired?'disabled':''}>${t}</button>`).join('')}</div>`}
  <div class="row seg" style="margin-top:8px"><button data-a="tired" aria-pressed="${ui.tired}">Bad night</button></div></div>`;
  let h=app||matchMedia('(min-width:900px)').matches?'':`<div class="note"><p><b>Install this first, then start logging.</b> iPhone: in Safari, tap Share, then Add to Home Screen. Android: in Chrome, open the menu, then Add to Home screen. On iPhone, sessions logged here don't carry into the installed app.</p></div>`;
  if(S.hold)h+=`<div class="note red"><p><b>Impact is paused after a red sign.</b> No running, jumping or Strength C until your physio or GP has seen you. Bike, two-legged lifts and mobility are fine only if comfortable. See Safety for urgent signs.</p><div class="row"><button data-w data-a="clear">My physio or GP has cleared me</button></div></div>`;
@@ -411,7 +411,7 @@ ${list(ev)}<h2 style="margin-top:36px">Backup</h2><p>Your progress is on this ph
 /* ---------- actions ---------- */
 const num=v=>+v;
 const act={backup:()=>{backup();return 1},
- len:b=>{ui.len=b.dataset.v;ui.tired=false},tired:()=>{ui.tired=!ui.tired},
+ len:b=>{ui.len=b.dataset.v},tired:()=>{ui.tired=!ui.tired},
  pick:b=>{const v=b.dataset.v;ui.pick=v&&v!==Q[S.phase][S.q%4]?v:null;ui.form=null},
  finish:()=>{ui.form={rpe:null,sleep:'',note:'',day:'0',date:''}},cancel:()=>{ui.form=null},rpe:b=>{const v=+b.dataset.v;ui.form.rpe=ui.form.rpe===v?null:v},
  sleep:b=>{const v=b.dataset.v;ui.form.sleep=ui.form.sleep===v?'':v},day:b=>{ui.form.day=b.dataset.v;ui.form.err=false},
