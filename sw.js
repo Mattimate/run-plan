@@ -1,5 +1,5 @@
 /* Opens from the phone's own copy, then refreshes that copy when online. */
-const C='run-plan-f75c2dbb',FONT="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap",FILES=['./','manifest.webmanifest','icon-192.png','icon-180.png'];
+const C='run-plan-0e965f57',FONT="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap",FILES=['./','manifest.webmanifest','icon-192.png','icon-180.png'];
 const fonts=async c=>{const r=await fetch(FONT);const t=await r.clone().text();await c.put(FONT,r);await Promise.all([...t.matchAll(/url\((https:[^)]+)\)/g)].map(m=>c.add(m[1])))};
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(async c=>{await c.addAll(FILES);await fonts(c).catch(()=>{});await self.skipWaiting()})));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('run-plan-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));

@@ -53,7 +53,7 @@ input,select{min-height:44px;font-size:16px;background:#12100f;border:1px solid 
 .form{background:var(--panel);border-radius:10px;padding:16px;margin-top:16px}
 .form label,.form .lab{display:block;font-weight:600;margin:14px 0 6px}
 .rpe{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}.rpe button{padding:0}
-.light{border-left:0}.light.g{color:var(--g)}.light.a{color:var(--a)}.light.r{color:var(--r)}
+.light.g{color:var(--g)}.light.a{color:var(--a)}.light.r{color:var(--r)}
 .light[aria-pressed=true]{color:#1a1412}.light.g[aria-pressed=true]{background:var(--g)}.light.a[aria-pressed=true]{background:var(--a)}.light.r[aria-pressed=true]{background:var(--r)}
 .scroll{display:flex;gap:8px;overflow-x:auto;padding:4px 0 14px}.scroll button{flex:none}
 section{margin-bottom:44px;scroll-margin-top:12px}
@@ -61,7 +61,21 @@ table{border-collapse:collapse;width:100%;margin:8px 0 16px}td,th{text-align:lef
 td:first-child{font-weight:600}
 .here td{background:#17343c}.here td:first-child{box-shadow:-8px 0 0 #17343c}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:24px}.stats .big{font-size:42px}
-.entry{border-bottom:1px solid var(--line);padding:14px 0}.entry .row{margin-top:8px}.entry .row .row{margin:0}
+.meter{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:0 0 24px}.meter i{display:block;height:100%;background:var(--sky);border-radius:5px}
+.weeks{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;margin:0 0 12px;max-width:560px}
+.weeks button{padding:6px 0;background:none;border-color:transparent;font-weight:400}.weeks button[aria-pressed=true]{background:#2c221d;color:var(--ink);border-color:var(--dim)}
+.weeks .col{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:132px;border-bottom:1px solid #75675f}
+.weeks .col i{display:block;width:20px;flex:none}.weeks .col em+i{border-radius:4px 4px 0 0}.weeks em{font-style:normal;font-size:14px;font-weight:600;line-height:1.2}
+.weeks small{display:block;font-size:13px;line-height:1.25;color:var(--dim);margin-top:6px}
+.rated{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}.rated i{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-weight:700;color:#1a1412}
+.wide td,.wide th{padding-right:8px;font-size:15px}
+.wk{font-size:15px;color:var(--dim);font-weight:600;margin:22px 0 4px}
+.entry{border-bottom:1px solid var(--line)}.entry.on{background:var(--panel);border-radius:10px;border-color:transparent;margin:4px -10px;padding:0 10px}
+.line{display:grid;grid-template-columns:30px 1fr 12px;gap:12px;align-items:center;width:100%;min-height:56px;padding:7px 2px;background:none;border:0;text-align:left;line-height:1.35}
+.line b{font-weight:600}.line small{display:block;font-size:14px;color:var(--dim)}.line svg{color:var(--dim)}.on .line svg{transform:rotate(180deg)}
+.line i{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-size:15px;font-weight:700;color:#1a1412}
+.line .ask{border:2px dashed var(--dim);color:var(--ink)}.line .none::before{content:"";width:8px;height:8px;border-radius:50%;background:#75675f}
+.more{padding:2px 0 14px 42px}.more p{margin:0 0 10px;overflow-wrap:anywhere}.del{margin-top:14px;color:var(--dim)}
 nav{padding-bottom:env(safe-area-inset-bottom);position:fixed;inset:auto 0 0;background:#1f1a18;border-top:1px solid var(--line);z-index:5}
 nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding-block:6px}
 nav a{display:grid;place-items:center;min-height:48px;text-decoration:none;color:var(--dim);font-weight:600;border-radius:8px}
@@ -199,7 +213,7 @@ function fold(ev){
  return s}
 /* ---------- state ---------- */
 let docs={},ready=false,store=null,msg='',S=fold([]),ui={len:'m',tired:false,pick:null,form:null,ticks:{}},busy=false,late=false,dirty=false,undo=null,tt;
-try{Object.assign(ui,JSON.parse(localStorage.getItem('rtr-ui')||'{}'),{form:null,pick:null})}catch{}
+try{Object.assign(ui,JSON.parse(localStorage.getItem('rtr-ui')||'{}'),{form:null,pick:null,wk:null,tbl:false,open:null,more:0})}catch{}
 const keep=()=>{try{localStorage.setItem('rtr-ui',JSON.stringify({len:ui.len,ticks:ui.ticks}))}catch{}};
 const events=()=>Object.entries(docs).filter(([,d])=>d&&d.k).map(([id,d])=>({...d,_id:id})).sort((a,b)=>a.t-b.t||(a._id<b._id?-1:1));
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -322,9 +336,40 @@ ${['strA','strB'].map(k=>`<h3>${NAME[k]}: ${STR[k].n.toLowerCase()}</h3>${T(['Pa
 <section id="p-ca"><h2>Low-impact cardio</h2>${T(['Session','15-20 min','30-40 min','45-60 min'],['car1','car2','car3'].map(k=>[NAME[k],CAR[k].s[0],CAR[k].m[0],CAR[k].l[0]]))}<p>Add 1 rep every 2 green sessions. From Phase 2, bike intervals can reach RPE 8. Hard bike work rebuilds your engine while your running stays easy.</p></section>
 <section id="p-mo"><h2>Mobility and recovery</h2>${['mob1','mob2'].map(k=>`<h3>${NAME[k]}: ${k==='mob1'?'reset':"runner's hips"}</h3><p>${MOB[k].m}</p><ul>${MOB[k].x.map(x=>`<li>${x[0]}, ${x[1]}</li>`).join('')}</ul>`).join('')}</section>`}
 const EV={phase:e=>'Started Phase '+e.to,stage:e=>'Run stage set to '+e.to,easy:e=>'Easy run set to '+e.to+' min',fast:e=>'Fast track '+(e.to?'on':'off'),core:e=>'Core level '+e.to,skip:()=>'Skipped a session',clear:()=>'Cleared by physio or GP',ok:()=>'Restarted after a break'};
+/* progress view: weeks start on Monday */
+const KIND=[['Runs','#d0654a','run',e=>isRun(e.id)],['Strength','#3f9fc4','strength',e=>isStr(e.id)],['Other','#a8862c','other',e=>!isRun(e.id)&&!isStr(e.id)]],LT=[['g','Green'],['a','Amber'],['r','Red']];
+const monday=(t,back=0)=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7-7*back);return d.getTime()};
+const dm=t=>new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'});
+function week(d,back){const a=monday(Date.now(),back),b=monday(Date.now(),back-1),w=d.filter(e=>e.t>=a&&e.t<b);
+ return{a,name:back?back===1?'Last week':'Week of '+dm(a):'This week',n:KIND.map(k=>w.filter(k[3]).length),l:LT.map(k=>w.filter(e=>e.light===k[0]).length),all:w.length}}
+const said=w=>w.all?KIND.map((k,i)=>w.n[i]?w.n[i]+' '+(i===0&&w.n[i]>1?'runs':k[2]):'').filter(Boolean).join(', '):'no sessions';
+const felt=w=>LT.map((k,i)=>w.l[i]?w.l[i]+' '+k[1].toLowerCase():'').filter(Boolean).join(', ');
+function progress(d){
+ const p=S.phase,g=p?[]:(docs.gate0||{}).ticks||[],done=g.filter(Boolean).length,
+  [t,n,of]=p===0?[`${done} of ${GATE[0].length} checks passed for Phase 1`,done,GATE[0].length]:p<3?[`Run stage ${S.stage} of 8`,S.stage,8]:[`Easy run target: ${S.easy} of ${p>3?90:45} min`,S.easy,p>3?90:45];
+ let h=`<h2>Progress</h2><p style="margin-bottom:4px"><b>Phase ${p}: ${PH[p][0].toLowerCase()}</b></p><p>${t}${S.hold?'. Impact is paused.':''}</p><div class="meter" aria-hidden="true"><i style="width:${Math.min(100,n/of*100)}%"></i></div>`;
+ if(!d.length)return h+'<p style="margin-bottom:36px">Your weekly chart appears after your first finished session.</p>';
+ const W=[7,6,5,4,3,2,1,0].map(b=>week(d,b)),max=Math.max(4,...W.map(w=>w.all)),at=ui.wk??7,sel=W[at];
+ h+=`<h3>Sessions each week</h3><div class="key">${KIND.map(k=>`<span><i style="background:${k[1]}"></i>${k[0]}</span>`).join('')}</div>
+ <div class="weeks" role="group" aria-label="Sessions each week, last 8 weeks">${W.map((w,i)=>`<button id="w${i}" data-a="wk" data-v="${i}" aria-pressed="${i===at}" aria-label="${w.name}: ${said(w)}"><span class="col"><em>${w.all||''}</em>${KIND.map((k,j)=>w.n[j]?`<i style="height:${w.n[j]/max*100}px;background:${k[1]}"></i>`:'').reverse().join('')}</span><small>${new Date(w.a).getDate()}<br>${new Date(w.a).toLocaleDateString(undefined,{month:'short'})}</small></button>`).join('')}</div>
+ <p class="note"><b>${sel.name}:</b> ${said(sel)}.${felt(sel)?' Rated '+felt(sel)+'.':''}</p>`;
+ const r=d.filter(e=>LT.some(k=>k[0]===e.light)).slice(-12);
+ h+=`<h3>How your body responded</h3>${r.length?`<p class="dim">Your last ${r.length>1?r.length+' ratings, oldest first':'rating'}. G is green, A amber, R red.</p><div class="rated" role="img" aria-label="${r.map(e=>LT.find(k=>k[0]===e.light)[1]).join(', ')}">${r.map(e=>`<i style="background:var(--${e.light})">${e.light.toUpperCase()}</i>`).join('')}</div>`:'<p>Rate a session green, amber or red to see it here.</p>'}`;
+ if(ui.tbl){const first=monday(d[0].t),rows=[];for(let b=0;b<200;b++){const w=week(d,b);if(w.a<first)break;rows.push([b<2?w.name:dm(w.a),...w.n,felt(w)||'-'])}
+  h+=`<div class="wide"><table><thead><tr><th>Week</th><th>Runs</th><th>Str.</th><th>Other</th><th>Ratings</th></tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+ return h+`<p style="margin:0 0 36px"><button id="tbl" data-a="tbl" aria-expanded="${!!ui.tbl}">${ui.tbl?'Hide the table':'Show every week as a table'}</button></p>`}
+/* one short row per entry; tapping it opens the rating and delete buttons */
+function list(ev){
+ const all=ev.slice().reverse(),n=ui.more||12,now=monday(Date.now()),last=monday(Date.now(),1);let wk=null,h='';
+ for(const e of all.slice(0,n)){
+  const m=monday(e.t),id=e._id,on=ui.open===id,L=LT.find(k=>k[0]===e.light),rate=e.k==='do'&&e.light!=='n';
+  if(m!==wk){wk=m;h+=`<h3 class="wk">${m>=now?'This week':m===last?'Last week':'Week of '+dm(m)}</h3>`}
+  const sub=[when(e.t),...(e.k==='do'?[{s:'short',m:'medium',l:'long'}[e.len],e.rpe&&'RPE '+e.rpe,e.note&&'note']:[])].filter(Boolean).join(', ');
+  h+=`<div class="entry${on?' on':''}"><button class="line" id="r${id}" data-a="open" data-v="${id}" aria-expanded="${on}">${L?`<i style="background:var(--${L[0]})" role="img" aria-label="${L[1]}">${L[0].toUpperCase()}</i>`:rate?'<i class="ask" role="img" aria-label="Not rated">?</i>':'<i class="none"></i>'}<span>${e.k==='do'?`<b>${esc(nm(e))}</b>`:EV[e.k]?EV[e.k](e):''}<small>${esc(sub)}</small></span><svg viewBox="0 0 12 8" width="12" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>${on?`<div class="more">${e.sleep?`<p>Sleep: ${esc(String(e.sleep).toLowerCase())}</p>`:''}${e.note?`<p>${esc(e.note)}</p>`:''}${rate?lights(id,e.light):''}<button class="del" data-w data-a="del" data-id="${id}">Delete entry</button></div>`:''}</div>`}
+ return h+(all.length>n?`<p style="margin-top:16px"><button id="older" data-a="older">Show ${Math.min(20,all.length-n)} older</button></p>`:'')}
 function drawLog(ev){const d=ev.filter(e=>e.k==='do'),w=d.filter(e=>ago(e.t)<7);
-$('v-log').innerHTML=`<h2>Last 7 days</h2><div class="stats">${[['Runs',w.filter(e=>isRun(e.id)).length],['Strength',w.filter(e=>isStr(e.id)).length],['Other',w.filter(e=>!isRun(e.id)&&!isStr(e.id)).length]].map(([t,n])=>`<div><div class="big">${ready?n:'-'}</div>${t}</div>`).join('')}</div><h2>All sessions</h2>${!ready?'<p>Loading your log.</p>':ev.length?'':'<p>Your finished sessions will appear here. Start with the one under Today.</p>'}
-${ev.slice().reverse().map(e=>`<div class="entry">${e.k==='do'?`<b>${esc(nm(e))}</b> <span class="dim">${when(e.t)}, ${{s:'short',m:'medium',l:'long'}[e.len]||''}${e.rpe?', RPE '+esc(e.rpe):''}${e.sleep?', sleep '+esc(String(e.sleep).toLowerCase()):''}</span>${e.note?`<br>${esc(e.note)}`:''}<div class="row">${e.light==='n'?'':lights(e._id,e.light)}<button data-w data-a="del" data-id="${e._id}">Delete</button></div>`:`<span class="dim">${when(e.t)}: ${EV[e.k]?EV[e.k](e):''}</span> <button data-w data-a="del" data-id="${e._id}">Delete</button>`}</div>`).join('')}<h2 style="margin-top:36px">Backup</h2><p>Your progress is on this phone only. A backup lets you restore it, or move it to a new phone. Restoring replaces what is here now.</p><div class="row"><button data-a="backup">Save a backup</button></div><label for="rf" style="display:block;margin:14px 0 6px">Restore from a backup file</label><input type="file" id="rf" accept=".json,application/json">`}
+$('v-log').innerHTML=`${ready?progress(d):''}<h2>Last 7 days</h2><div class="stats">${[['Runs',w.filter(e=>isRun(e.id)).length],['Strength',w.filter(e=>isStr(e.id)).length],['Other',w.filter(e=>!isRun(e.id)&&!isStr(e.id)).length]].map(([t,n])=>`<div><div class="big">${ready?n:'-'}</div>${t}</div>`).join('')}</div><h2>All sessions</h2>${!ready?'<p>Loading your log.</p>':ev.length?'':'<p>Your finished sessions will appear here. Start with the one under Today.</p>'}
+${list(ev)}<h2 style="margin-top:36px">Backup</h2><p>Your progress is on this phone only. A backup lets you restore it, or move it to a new phone. Restoring replaces what is here now.</p><div class="row"><button data-a="backup">Save a backup</button></div><label for="rf" style="display:block;margin:14px 0 6px">Restore from a backup file</label><input type="file" id="rf" accept=".json,application/json">`}
 /* ---------- actions ---------- */
 const num=v=>+v;
 const act={backup:()=>{backup();return 1},
@@ -332,6 +377,8 @@ const act={backup:()=>{backup();return 1},
  pick:b=>{const v=b.dataset.v;ui.pick=v&&v!==Q[S.phase][S.q%4]?v:null;ui.form=null},
  finish:()=>{ui.form={rpe:null,sleep:'',note:'',date:''}},cancel:()=>{ui.form=null},rpe:b=>{ui.form.rpe=+b.dataset.v},
  tick:b=>{const t=ui.ticks[cur()]??={};b.checked?t[b.dataset.v]=1:delete t[b.dataset.v]},
+ open:b=>{ui.open=ui.open===b.dataset.v?null:b.dataset.v},older:()=>{ui.more=(ui.more||12)+20},
+ wk:b=>{ui.wk=+b.dataset.v},tbl:()=>{ui.tbl=!ui.tbl},
  jump:b=>{$(b.dataset.v).scrollIntoView();return 1},
  undo:async()=>{const u=undo;undo=null;$('toast').hidden=true;if(u)await save(u,'Undone.')},
  done:async()=>{const id=cur(),F=ui.form,ln=noLen(id)?'m':len(),o=session(id,ln);let t=Date.now();if(F.date&&F.date<today()){const[y,m,d]=F.date.split('-').map(Number);t=new Date(y,m-1,d,12).getTime()}
@@ -359,9 +406,11 @@ addEventListener('hashchange',route);
 /* ---------- saving ---------- */
 const KEY='rtr-docs',app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 function connect(){
- try{docs=clean(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{docs={}}
+ /* the app can be open twice (installed and in a browser tab), so always add to what is stored now, never to an older copy in memory */
+ const load=()=>{try{return clean(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{return{}}},again=()=>{docs=load();draw()};
+ docs=load();addEventListener('storage',e=>{if(e.key===KEY||e.key===null)again()});addEventListener('pageshow',e=>e.persisted&&again());
  const w=d=>{localStorage.setItem(KEY,JSON.stringify(d));docs=d};
- store={put:async(i,d)=>w({...docs,[i]:d}),del:async i=>{const{[i]:_,...r}=docs;w(r)},all:async d=>w(d)};
+ store={put:async(i,d)=>w({...load(),[i]:d}),del:async i=>{const{[i]:_,...r}=load();w(r)},all:async d=>w(d)};
  navigator.storage?.persist?.();ready=true;msg='Progress is saved on this phone only. Save a backup under Log now and then.';draw(true)}
 /* keep only entries this page could have written */
 function clean(o){const out={},n=(v,a,b)=>Number.isFinite(v)&&v>=a&&v<=b,T={phase:[0,4],stage:[1,8],easy:[15,90],core:[1,4]};
