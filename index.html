@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Running programme</title>
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#a2371e">
 <meta name="apple-mobile-web-app-title" content="Run plan">
@@ -118,6 +118,9 @@ nav .wrap{grid-template-columns:1fr 1.45fr 1fr 1fr;padding-inline:10px}nav a{fon
 .cog{cursor:pointer}.cog circle{fill:var(--cog)}.cog:hover circle{fill:var(--lane)}.cog:focus-visible{outline:none}.cog:focus-visible circle{stroke:var(--hink);stroke-opacity:1;stroke-width:8}.hero .wrap{pointer-events:none}.hero .wrap button{pointer-events:auto}
 .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:10px}.themes button{padding:0 0 10px;overflow:hidden;font-weight:600}.themes button[aria-pressed=true]{background:var(--panel);color:var(--ink);border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
 .themes svg{display:block;width:100%;height:76px;margin-bottom:8px}
+/* screen edges: status bar, home indicator, notch in landscape */
+.wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.hero .wrap{padding-top:calc(18px + env(safe-area-inset-top))}.hero[hidden]~main .view{padding-top:calc(28px + env(safe-area-inset-top))}
 </style></head><body>
 <header class="hero"><svg viewBox="0 0 520 420" preserveAspectRatio="xMaxYMid slice" ><g id="lanes" aria-hidden="true"></g><a href="#settings" class="cog" aria-label="Settings"><circle cx="470" cy="330" r="70" stroke="var(--hline)" stroke-opacity=".55" stroke-width="3"/><path d="M495.1 323.1L505.5 323.9L505.5 336.1L495.1 336.9L492.6 342.8L499.4 350.8L490.8 359.4L482.8 352.6L476.9 355.1L476.1 365.5L463.9 365.5L463.1 355.1L457.2 352.6L449.2 359.4L440.6 350.8L447.4 342.8L444.9 336.9L434.5 336.1L434.5 323.9L444.9 323.1L447.4 317.2L440.6 309.2L449.2 300.6L457.2 307.4L463.1 304.9L463.9 294.5L476.1 294.5L476.9 304.9L482.8 307.4L490.8 300.6L499.4 309.2L492.6 317.2ZM483 330a13 13 0 1 0-26 0a13 13 0 1 0 26 0Z" fill="#fff" fill-rule="evenodd" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></a></svg>
 <div class="wrap"><h1>Running programme</h1><div id="hero"><div class="big">Loading</div><p>Fetching your progress.</p></div></div></header>
